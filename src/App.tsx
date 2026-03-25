@@ -1,121 +1,99 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useSimulation } from "./hooks/useSimulation";
+import { useAnimationLoop } from "./hooks/useAnimationLoop";
+import AntCanvas from "./components/canvas/AntCanvas";
+import { Button } from "./components/ui/button";
+import { Badge } from "./components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "./components/ui/card";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const {
+    isRunning,
+    stepCount,
+    config,
+    antRef,
+    cellStatesRef,
+    step,
+    reset,
+    toggleRunning,
+  } = useSimulation();
+
+  useAnimationLoop(isRunning, config.speed, step);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+    <div className="min-h-screen bg-slate-50 p-6">
+      <div className="max-w-4xl mx-auto">
+
+        {/* Header */}
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold text-slate-800">
+            Langton's Ant
+          </h1>
+          <p className="text-slate-500 mt-1">
+            A two-dimensional Turing machine
           </p>
         </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          {/* Canvas */}
+          <div className="lg:col-span-2">
+            <Card>
+              <CardContent className="p-4">
+                <AntCanvas
+                  cellStatesRef={cellStatesRef}
+                  antRef={antRef}
+                  gridSize={config.gridSize}
+                  selectedRuleset={config.selectedRuleset}
+                  stepCount={stepCount}
+                />
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Controls */}
+          <div className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm">Controls</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Badge variant={isRunning ? "default" : "secondary"}>
+                  {isRunning ? "Running" : "Paused"}
+                </Badge>
+                <div className="flex gap-2">
+                  <Button onClick={toggleRunning} className="flex-1">
+                    {isRunning ? "Pause" : "Play"}
+                  </Button>
+                  <Button onClick={step} variant="outline" disabled={isRunning}>
+                    Step
+                  </Button>
+                </div>
+                <Button onClick={reset} variant="outline" className="w-full">
+                  Reset
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm">Stats</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold text-slate-800">
+                  {stepCount.toLocaleString()}
+                </p>
+                <p className="text-sm text-slate-500">Steps</p>
+                <div className="mt-2 text-sm text-slate-600">
+                  <p>X: {antRef.current.x}</p>
+                  <p>Y: {antRef.current.y}</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      </div>
+    </div>
+  );
 }
 
-export default App
+export default App;
