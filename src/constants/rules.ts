@@ -7,6 +7,7 @@ export interface Ruleset{
     description:string;
     rules:TurnDirection[];
 }
+//in defulat we are trying to create the highwwy pattern 
 export const RULESETS: Record<string,Ruleset>={
     RL: {
     name: "RL (Classic)",

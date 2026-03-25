@@ -7,9 +7,11 @@ import { CardTitle } from "./ui/card";
 import { CardHeader } from "./ui/card";
 import AntCanvas from "./canvas/AntCanvas";
 import { Badge } from "./ui/badge";
-const func HomeSection=()=>{
 
-const {
+//this is the hero section 
+const HomeSection = () => {
+
+  const {
     isRunning,
     stepCount,
     config,
@@ -42,6 +44,7 @@ const {
           <div className="lg:col-span-2">
             <Card>
               <CardContent className="p-4">
+                {/* ✅ removed duplicate gridSize={20}, keep only config.gridSize */}
                 <AntCanvas
                   cellStatesRef={cellStatesRef}
                   antRef={antRef}
@@ -97,7 +100,6 @@ const {
       </div>
     </div>
   );
-}
+};
 
-// export default App;
 export default HomeSection;

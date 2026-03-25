@@ -10,8 +10,8 @@ export interface SimulationConfig {
 }
 
 const DEFAULT_CONFIG: SimulationConfig = {
-  gridSize: 100,
-  speed: 10,
+  gridSize: 20,
+  speed: 1,
   selectedRuleset: DEFAULT_RULESET,
 };
 
@@ -28,8 +28,8 @@ export const useSimulation = () => {
   });
 
   const cellStatesRef = useRef<Map<string, number>>(new Map());
-
-  const step = useCallback(() => {
+  //step function only changes when the config changes
+  const step = useCallback(() => {// to prevent the function to be recreated on every render
     const ruleset = RULESETS[config.selectedRuleset];
     const { newAnt, newCellStates } = stepAnt(
       antRef.current,

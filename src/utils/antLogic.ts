@@ -10,14 +10,12 @@ export interface AntState {
 // encode cell position as string key
 export const encodeCell = (x: number, y: number): string => `${x},${y}`;
 
-// get cell color index (which rule to apply)
-// for multi-color rulesets, tracks how many times cell was visited
+// get raw cell state (no modulo here)
 export const getCellState = (
   key: string,
-  cellStates: Map<string, number>,
-  rulesLength: number
+  cellStates: Map<string, number>
 ): number => {
-  return (cellStates.get(key) ?? 0) % rulesLength;
+  return cellStates.get(key) ?? 0;
 };
 
 export const stepAnt = (
@@ -29,14 +27,19 @@ export const stepAnt = (
   const key = encodeCell(ant.x, ant.y);
 
   // get current state of this cell
-  const currentState = getCellState(key, cellStates, rules.length);
+  const currentState = getCellState(key, cellStates);
 
-  // get the rule for this state
-  const rule = rules[currentState];
+  // get the rule for this state (modulo here for safe lookup)
+  const rule = rules[currentState % rules.length];
 
-  // advance cell state
+  // advance cell state, wrap around, delete if back to 0
+  const nextState = (currentState + 1) % rules.length;
   const newCellStates = new Map(cellStates);
-  newCellStates.set(key, currentState + 1);
+  if (nextState === 0) {
+    newCellStates.delete(key); // back to white, no need to store
+  } else {
+    newCellStates.set(key, nextState);
+  }
 
   // turn the ant based on rule
   const newDirection =

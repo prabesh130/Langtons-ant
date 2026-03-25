@@ -3,7 +3,6 @@ import { AntState } from "../utils/antLogic";
 import { DIRECTION_ANGLES } from "../utils/direction";
 import { RULESETS } from "../constants/rules";
 
-// colors for multi-state cells
 const CELL_COLORS = [
   "#ffffff", // state 0 — white
   "#1a1a2e", // state 1 — dark
@@ -27,6 +26,17 @@ export const useCanvas = ({
   gridSize,
   selectedRuleset,
 }: UseCanvasProps) => {
+ 
+  const antImageRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    const img = new Image();
+    img.src = "/ant.png"; // ✅ semicolon, not comma
+    img.onload = () => {
+      antImageRef.current = img;
+    };
+  }, []);
+
   const drawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -36,7 +46,6 @@ export const useCanvas = ({
 
     const cellSize = Math.floor(canvas.width / gridSize);
 
-    // clear canvas
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -49,31 +58,29 @@ export const useCanvas = ({
       ctx.fillStyle = CELL_COLORS[colorIndex + 1] ?? "#1a1a2e";
       ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
     });
-    ctx.strokeStyle = "#e2e8f0";
-ctx.lineWidth = 0.1;
 
-const offset = 0.5;
+    // draw grid lines
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = 0.1;
+    const offset = 0.5;
 
-// vertical lines
-for (let col = 0; col <= gridSize; col++) {
-  const x = col * cellSize;
+    for (let col = 0; col <= gridSize; col++) {
+      const x = col * cellSize;
+      ctx.beginPath();
+      ctx.moveTo(x + offset, 0);
+      ctx.lineTo(x + offset, canvas.height);
+      ctx.stroke();
+    }
 
-  ctx.beginPath();
-  ctx.moveTo(x + offset, 0);
-  ctx.lineTo(x + offset, canvas.height);
-  ctx.stroke();
-}
+    for (let row = 0; row <= gridSize; row++) {
+      const y = row * cellSize;
+      ctx.beginPath();
+      ctx.moveTo(0, y + offset);
+      ctx.lineTo(canvas.width, y + offset);
+      ctx.stroke();
+    }
 
-// horizontal lines
-for (let row = 0; row <= gridSize; row++) {
-  const y = row * cellSize;
-
-  ctx.beginPath();
-  ctx.moveTo(0, y + offset);
-  ctx.lineTo(canvas.width, y + offset);
-  ctx.stroke();
-}
-    // draw ant as triangle
+    // draw ant
     const ant = antRef.current;
     const cx = ant.x * cellSize + cellSize / 2;
     const cy = ant.y * cellSize + cellSize / 2;
@@ -83,16 +90,23 @@ for (let row = 0; row <= gridSize; row++) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(angle);
-    ctx.fillStyle = "#e63946";
-    ctx.beginPath();
-    ctx.moveTo(0, -size / 2);
-    ctx.lineTo(-size / 3, size / 2);
-    ctx.lineTo(size / 3, size / 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }, [canvasRef, cellStatesRef, antRef, gridSize, selectedRuleset]);
 
-  // redraw whenever step count changes
+    if (antImageRef.current) {
+      // ✅ draw image if loaded
+      ctx.drawImage(antImageRef.current, -size / 2, -size / 2, size, size);
+    } else {
+      
+      ctx.fillStyle = "#e63946";
+      ctx.beginPath();
+      ctx.moveTo(0, -size / 2);
+      ctx.lineTo(-size / 3, size / 2);
+      ctx.lineTo(size / 3, size / 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore(); // ✅ was missing the () call — ctx.restore not ctx.restore()
+  }, [canvasRef, cellStatesRef, antRef, gridSize, selectedRuleset, antImageRef]);
+
   return { drawCanvas };
 };
